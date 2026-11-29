@@ -6,3 +6,14 @@ export function visibleMapCenterY(container: HTMLElement) {
   // เว้นแถบปุ่มด้านบนของแผนที่ (~70px) และเผื่อป้ายชื่อเหนือหมุด
   return Math.max(90, (sheetTop - top + 70) / 2 + 24)
 }
+
+// ระยะเว้นขอบล่างของแผนที่ ไม่ให้เส้นทางไปอยู่ใต้แถบคำอธิบายสัญลักษณ์ที่แสดงอยู่
+export function legendClearance(container: HTMLElement, minimum: number) {
+  const legend = container
+    .closest(".story-map")
+    ?.querySelector<HTMLElement>(".story-map-legend")
+  if (!legend || legend.offsetParent === null || legend.offsetHeight === 0) return minimum
+  const box = container.getBoundingClientRect()
+  const top = legend.getBoundingClientRect().top
+  return Math.max(minimum, box.bottom - top + 12)
+}

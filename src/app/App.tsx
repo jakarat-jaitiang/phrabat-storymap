@@ -41,7 +41,7 @@ import { createLegJourney, legOrder, simulatableLegs } from "./legJourney"
 import { stopPauseSeconds, travelModeColors } from "../customize/08-routes/routes"
 import JourneyCanvas from "./JourneyCanvas"
 import MapPopupContent, { type PopupAction } from "./MapPopupContent"
-import { visibleMapCenterY } from "./phoneSheet"
+import { visibleMapCenterY, legendClearance } from "./phoneSheet"
 import { sensoryItems } from "./sensory"
 import {
   emptySensoryFilter,
@@ -172,6 +172,8 @@ function GeographicMap({
   const { places } = routeMap
   const overlaysRef = useRef(overlays)
   overlaysRef.current = overlays
+  const legsRef = useRef(legs)
+  legsRef.current = legs
   // ช่วงสุดท้ายที่เข้าสู่พระพุทธบาท
   const finalApproach = routeMap.journey[routeMap.journey.length - 1]?.path ?? []
   const element = useRef<HTMLDivElement>(null)
@@ -196,9 +198,9 @@ function GeographicMap({
       .scale({ position: "bottomleft", imperial: false, maxWidth: 80 })
       .addTo(map)
     const reset = () =>
-      map.fitBounds(L.latLngBounds(viewBoundsPoints(routeMap, overlaysRef.current)), {
+      map.fitBounds(L.latLngBounds(viewBoundsPoints(routeMap, overlaysRef.current, (leg) => legsRef.current[leg as RouteLeg])), {
         paddingTopLeft: [35, 70],
-        paddingBottomRight: [65, 45],
+        paddingBottomRight: [65, legendClearance(map.getContainer(), 45)],
         maxZoom: routeMap.center ? 17 : 10,
         animate: false,
       })
@@ -1240,7 +1242,8 @@ export default function App() {
     setLegs({ outbound: false, return: false, second: false, secondReturn: false, [leg]: true })
     setPlaceSearch("")
     if (play) setAutoStart(true)
-    else mapActions.current?.reset()
+    // รอให้แผนที่รับช่วงที่เลือกก่อน แล้วค่อยปรับกรอบ (รวมจุดที่กล่าวถึงของช่วงนั้น)
+    else window.setTimeout(() => mapActions.current?.reset(), 0)
   }
   // วัดพระพุทธบาท (จุดหมายของขาไป) ในเส้นทางนี้
   const templeIndex = useMemo(() => {

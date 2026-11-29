@@ -15,7 +15,7 @@ import {
 import { isPhraPhutthabat, type PilgrimageMap } from "./pilgrimageMaps"
 import { pinKind, placeIconHtml, stackOffsets } from "./mapIcons"
 import MapPopupContent, { type PopupAction } from "./MapPopupContent"
-import { visibleMapCenterY } from "./phoneSheet"
+import { visibleMapCenterY, legendClearance } from "./phoneSheet"
 import { mapText } from "../customize/05-map/text"
 import { sidebarText } from "../customize/04-sidebar/text"
 import type { GeoJSONSource } from "maplibre-gl"
@@ -380,7 +380,7 @@ export default function TerrainMap(props: Props) {
       const { clientWidth: width, clientHeight: height } = map.getContainer()
       return {
         top: Math.min(40, height * 0.1),
-        bottom: Math.min(40, height * 0.1),
+        bottom: legendClearance(map.getContainer(), Math.min(40, height * 0.1)),
         left: Math.min(40, width * 0.1),
         right: Math.min(40, width * 0.1),
       }
@@ -399,7 +399,7 @@ export default function TerrainMap(props: Props) {
     actions.current = {
       zoomIn: () => map.zoomIn(),
       zoomOut: () => map.zoomOut(),
-      reset: () => fit(viewBoundsPoints(routeMap, current.current.overlays)),
+      reset: () => fit(viewBoundsPoints(routeMap, current.current.overlays, (leg) => current.current.legs[leg as keyof LegVisibility])),
       route: () => {
         if (finalApproach.length > 1) fit(finalApproach)
       },
@@ -436,7 +436,7 @@ export default function TerrainMap(props: Props) {
       const element = map.getContainer()
       if (element.clientWidth > 1 && element.clientHeight > 1) {
         const target = map.cameraForBounds(
-          bounds(viewBoundsPoints(routeMap, current.current.overlays)),
+          bounds(viewBoundsPoints(routeMap, current.current.overlays, (leg) => current.current.legs[leg as keyof LegVisibility])),
           { padding: padding(), bearing: -15 },
         )
         if (target) map.jumpTo({ ...target, pitch: 50, bearing: -15 })
@@ -446,7 +446,7 @@ export default function TerrainMap(props: Props) {
       if (disposed) return
       updateLayers()
       // ไม่มีมุมกล้องเดิม (เช่น เพิ่งเปลี่ยนบท): ซูมให้พอดีกับข้อมูล
-      if (fitOnLoad) fit(viewBoundsPoints(routeMap, current.current.overlays))
+      if (fitOnLoad) fit(viewBoundsPoints(routeMap, current.current.overlays, (leg) => current.current.legs[leg as keyof LegVisibility]))
     })
     map.on("idle", () => {
       loaded = true
