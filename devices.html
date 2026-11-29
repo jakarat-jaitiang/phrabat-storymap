@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>พรีวิวบนอุปกรณ์ · มรรคาสายพระบาท</title>
+<!--
+  หน้าพรีวิวเว็บไซต์ในขนาดจอโทรศัพท์/แท็บเล็ต (คล้ายโหมด Preview ใน Figma)
+  เปิดผ่านพรีวิวแบบแก้ไขสด: http://localhost:5173/devices.html
+  ไฟล์นี้ใช้บนเครื่องตัวเองเท่านั้น ไม่เป็นส่วนหนึ่งของเว็บไซต์จริง
+-->
+<style>
+  :root { color-scheme: dark; --bg: #1f2622; --panel: #2b332e; --text: #eef2ef; --muted: #a9b5ad; --accent: #7fcf9f; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, "Noto Sans Thai", sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid #ffffff14; }
+  header strong { font-size: 15px; margin-right: 4px; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .group > span { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  button { min-height: 32px; padding: 0 12px; border: 1px solid #ffffff24; border-radius: 999px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #12301f; font-weight: 600; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 20px; overflow: auto; }
+  .device { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .device-label { color: var(--muted); font-size: 12px; }
+  .device-shell { position: relative; flex-shrink: 0; }
+  .device-frame { position: absolute; top: 0; left: 0; transform-origin: top left; padding: 14px; border-radius: 44px; background: #0c0f0d; box-shadow: 0 0 0 2px #3a443e, 0 20px 50px #0008; }
+  .device.is-tablet .device-frame { padding: 18px; border-radius: 32px; }
+  iframe { display: block; border: 0; border-radius: 30px; background: #fff; }
+  .device.is-tablet iframe { border-radius: 16px; }
+  .note { padding: 6px 16px 10px; color: var(--muted); font-size: 12px; background: var(--panel); }
+</style>
+</head>
+<body>
+<header>
+  <strong>พรีวิวบนอุปกรณ์</strong>
+  <div class="group" id="phones"><span>โทรศัพท์</span></div>
+  <div class="group" id="tablets"><span>แท็บเล็ต</span></div>
+  <div class="group">
+    <button type="button" id="both" aria-pressed="false">โทรศัพท์ + แท็บเล็ต</button>
+    <button type="button" id="rotate">หมุนจอ</button>
+    <button type="button" id="reload">โหลดใหม่</button>
+  </div>
+</header>
+<p class="note">ขนาดจอตามอุปกรณ์จริง (หน่วยพิกเซลของเบราว์เซอร์) · แก้ไฟล์แล้วบันทึก หน้าในกรอบจะอัปเดตเอง · การแตะนิ้วและแป้นพิมพ์มือถือจำลองไม่ได้ ให้ลองบนเครื่องจริงด้วย</p>
+<main id="stage"></main>
+<script>
+  const phones = [
+    { name: "iPhone SE", w: 375, h: 667 },
+    { name: "iPhone 15 / 16", w: 393, h: 852 },
+    { name: "iPhone Pro Max", w: 430, h: 932 },
+    { name: "Android (Galaxy S)", w: 360, h: 780 },
+  ]
+  const tablets = [
+    { name: "iPad mini", w: 744, h: 1133 },
+    { name: "iPad Air", w: 820, h: 1180 },
+    { name: "iPad Pro 13\"", w: 1032, h: 1376 },
+    { name: "Android tablet", w: 800, h: 1280 },
+  ]
+  const state = { phone: phones[1], tablet: tablets[1], show: "phone", landscape: false }
+  // เปิดไฟล์นี้ด้วยการดับเบิลคลิก (file://) → ดึงหน้าเว็บจากพรีวิวแบบแก้ไขสดที่ localhost:5173 แทน
+  const fromFile = location.protocol === "file:"
+  const siteUrl = fromFile ? "http://localhost:5173/" : "/"
+  const stage = document.getElementById("stage")
+  const both = document.getElementById("both")
+
+  function addButtons(list, container, kind) {
+    for (const device of list) {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.textContent = device.name
+      button.onclick = () => {
+        state[kind] = device
+        if (state.show !== "both") state.show = kind
+        render()
+      }
+      button.dataset.kind = kind
+      button.dataset.name = device.name
+      container.append(button)
+    }
+  }
+  addButtons(phones, document.getElementById("phones"), "phone")
+  addButtons(tablets, document.getElementById("tablets"), "tablet")
+  both.onclick = () => {
+    state.show = state.show === "both" ? "phone" : "both"
+    render()
+  }
+  document.getElementById("rotate").onclick = () => {
+    state.landscape = !state.landscape
+    render()
+  }
+  document.getElementById("reload").onclick = () =>
+    stage.querySelectorAll("iframe").forEach((frame) => frame.contentWindow.location.reload())
+
+  function render() {
+    document.querySelectorAll("header button[data-kind]").forEach((button) => {
+      const kind = button.dataset.kind
+      const active = (state.show === kind || state.show === "both") && state[kind].name === button.dataset.name
+      button.setAttribute("aria-pressed", String(active))
+    })
+    both.setAttribute("aria-pressed", String(state.show === "both"))
+    const kinds = state.show === "both" ? ["phone", "tablet"] : [state.show]
+    // เก็บกรอบเดิมไว้ถ้าขนาดไม่เปลี่ยน (หน้าในกรอบไม่ต้องโหลดใหม่)
+    const keep = new Map([...stage.children].map((element) => [element.dataset.key, element]))
+    stage.replaceChildren()
+    for (const kind of kinds) {
+      const device = state[kind]
+      const width = state.landscape ? device.h : device.w
+      const height = state.landscape ? device.w : device.h
+      const key = `${kind}-${width}x${height}`
+      let element = keep.get(key)
+      if (!element) {
+        element = document.createElement("section")
+        element.className = `device is-${kind}`
+        element.dataset.key = key
+        element.innerHTML = `
+          <div class="device-shell"><div class="device-frame">
+            <iframe src="${siteUrl}" width="${width}" height="${height}" title="${device.name}"></iframe>
+          </div></div>
+          <span class="device-label"></span>`
+      }
+      element.querySelector(".device-label").textContent = `${device.name} · ${width} × ${height}`
+      element.dataset.width = width
+      element.dataset.height = height
+      stage.append(element)
+    }
+    fit()
+  }
+
+  // ย่อกรอบให้พอดีหน้าจอ (ขนาดพิกเซลภายในกรอบยังเท่าอุปกรณ์จริง)
+  function fit() {
+    const sections = [...stage.children]
+    const pad = (section) => (section.classList.contains("is-tablet") ? 36 : 28)
+    const availableHeight = stage.clientHeight - 70
+    const availableWidth = stage.clientWidth - 40 - (sections.length - 1) * 40
+    const totalWidth = sections.reduce((sum, section) => sum + Number(section.dataset.width) + pad(section), 0)
+    const tallest = Math.max(...sections.map((section) => Number(section.dataset.height) + pad(section)))
+    const scale = Math.min(1, availableHeight / tallest, availableWidth / totalWidth)
+    for (const section of sections) {
+      const width = Number(section.dataset.width) + pad(section)
+      const height = Number(section.dataset.height) + pad(section)
+      const shell = section.querySelector(".device-shell")
+      shell.style.width = `${width * scale}px`
+      shell.style.height = `${height * scale}px`
+      section.querySelector(".device-frame").style.transform = `scale(${scale})`
+    }
+  }
+  window.addEventListener("resize", fit)
+  render()
+  // ยังไม่ได้เปิดพรีวิว: บอกวิธีเปิด
+  if (fromFile)
+    fetch(siteUrl, { mode: "no-cors" }).catch(() => {
+      stage.innerHTML = `<div style="max-width:520px;line-height:1.8;text-align:center">
+        <p style="font-size:18px;font-weight:600">ยังไม่ได้เปิดพรีวิวแบบแก้ไขสด</p>
+        <p>ดับเบิลคลิก <b>start-preview-windows.bat</b> (Mac: start-preview-mac.command) ในโฟลเดอร์โปรเจกต์ รอจนหน้าเว็บเปิดขึ้น แล้วกด "โหลดใหม่" ที่หน้านี้
+        หรือเปิด <a style="color:#7fcf9f" href="http://localhost:5173/devices.html">http://localhost:5173/devices.html</a></p></div>`
+    })
+</script>
+</body>
+</html>

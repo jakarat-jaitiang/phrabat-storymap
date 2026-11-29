@@ -1,0 +1,25 @@
+/* ฟอนต์สำรอง (โหลดจาก Google Fonts เมื่อมีอินเทอร์เน็ต) */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap');
+
+/* ประกาศไฟล์ฟอนต์ (ไฟล์อยู่ในโฟลเดอร์ fonts/)
+   เปลี่ยนฟอนต์: วางไฟล์ .woff2/.ttf/.otf ใน fonts/ เพิ่ม @font-face ตามแบบด้านล่าง แล้วแก้ --font-body / --font-heading ใน theme.css
+
+   ฟอนต์ CHULALONGKORN (ฟอนต์อัตลักษณ์จุฬาฯ) แปลงจาก CHULALONGKORNReg.otf / CHULALONGKORNBold.otf
+   น้ำหนัก 400-500 ใช้ตัวปกติ, 600-700 ใช้ตัวหนา
+   size-adjust: ตัวอักษรแคบและเส้นบาง จึงขยาย 5% (ปรับตัวเลขนี้เพื่อย่อ/ขยายฟอนต์ทั้งเว็บ) */
+@font-face {
+  font-family: "CHULALONGKORN";
+  src: url("./fonts/CHULALONGKORN-Regular.woff2") format("woff2");
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 100%;
+}
+@font-face {
+  font-family: "CHULALONGKORN";
+  src: url("./fonts/CHULALONGKORN-Bold.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 100%;
+}

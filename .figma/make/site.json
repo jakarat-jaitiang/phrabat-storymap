@@ -1,0 +1,10 @@
+{
+  "description": "Explore interactive story maps with clickable markers on a responsive full-width map, delivering engaging visual narratives for users.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
