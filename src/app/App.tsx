@@ -697,18 +697,25 @@ export default function App() {
   const activeMap =
     pilgrimageMaps.find((item) => item.id === activeMapId) ?? pilgrimageMaps[0]
   // เส้นทางที่ติ๊กให้แสดงบนแผนที่ (เส้นทางที่กำลังดูรายละเอียดต้องอยู่ในนี้เสมอ)
-  const [visibleRouteIds, setVisibleRouteIds] = useState<string[]>(() =>
-    pilgrimageMaps.filter((route) => route.available).map((route) => route.id),
-  )
+  // โหมดเลือกอิสระ: ค่าเริ่มต้นแสดงทุกเส้นทาง แล้วผู้ใช้ติ๊กออกเองได้
+  const allRouteIds = () =>
+    pilgrimageMaps.filter((route) => route.available).map((route) => route.id)
+  const allScenicIds = () => scenicMaps.map((route) => route.id)
+  const [visibleRouteIds, setVisibleRouteIds] = useState<string[]>(allRouteIds)
   // รมณียสถานแยกตามวรรณกรรม (บทพระพุทธบาท)
   const [activeScenicId, setActiveScenicId] = useState(scenicMaps[0].id)
-  const [visibleScenicIds, setVisibleScenicIds] = useState<string[]>(() =>
-    scenicMaps.map((route) => route.id),
-  )
+  const [visibleScenicIds, setVisibleScenicIds] = useState<string[]>(allScenicIds)
   const activeScenicMap =
     scenicMaps.find((item) => item.id === activeScenicId) ?? scenicMaps[0]
-  // ค่าเริ่มต้น: แสดงเฉพาะขาไป (ขาไปพระพุทธบาท) ช่วงอื่นติ๊กเปิดเองได้
+  // โหมดเลือกอิสระ: ค่าเริ่มต้นแสดงทุกช่วง (ขาไป ขากลับ ฯลฯ) ติ๊กออกเองได้
   const defaultLegs: LegVisibility = {
+    outbound: true,
+    return: true,
+    second: true,
+    secondReturn: true,
+  }
+  // เส้นทางที่เลือกจากหน้าหลัก: เริ่มที่ขาไปก่อน
+  const questStartLegs: LegVisibility = {
     outbound: true,
     return: false,
     second: false,
@@ -1148,6 +1155,15 @@ export default function App() {
   }, [questId, chapter, selected])
   const chooseChapter = (index: number) => {
     if (index === 0) {
+      // ออกจากเส้นทางที่เลือก: กลับมาแสดงทุกเส้นทาง/รมณียสถานสำหรับโหมดเลือกอิสระ
+      if (questId !== null) {
+        setVisibleRouteIds(allRouteIds())
+        setVisibleScenicIds(allScenicIds())
+        setActiveMapId(defaultRouteId)
+        setActiveScenicId(scenicMaps[0].id)
+        setLegs(defaultLegs)
+        resetJourney()
+      }
       setQuestId(null)
       setSimLeg("outbound")
     }
@@ -1182,7 +1198,7 @@ export default function App() {
   const startQuest = (routeId: string) => {
     chooseChapter(2)
     resetJourney()
-    setLegs(defaultLegs)
+    setLegs(questStartLegs)
     setVisibleRouteIds([routeId])
     setActiveMapId(routeId)
     setQuestId(routeId)
