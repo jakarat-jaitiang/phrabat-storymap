@@ -1,6 +1,7 @@
 // ไอคอนปุ่มบนแผนที่ · ดูไอคอนได้ที่ https://lucide.dev/icons
 // (ไอคอนหมุดสถานที่บนแผนที่ อยู่ในไฟล์ markers.ts)
 import {
+  Info,
   Layers,
   ListTree,
   LoaderCircle,
@@ -26,4 +27,5 @@ export const mapIcons = {
   zoomApproach: Route,
   fullscreen: Maximize,
   legend: ListTree,
+  routeInfo: Info,
 }
