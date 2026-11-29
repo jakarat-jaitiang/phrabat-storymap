@@ -775,3 +775,10 @@ p, .quest-teaser, .home-subtitle, .quest-head-teaser { text-wrap: pretty; }
 @media (max-height: 600px) and (min-width: 600px) {
   .map-corner { bottom: 30px; }
 }
+/* จอเล็ก: ปุ่มข้อมูลวรรณกรรม/สัญลักษณ์ ย่อเหลือแค่ไอคอน (ชื่อปุ่มขึ้นเมื่อแตะค้าง/อ่านด้วยโปรแกรมอ่านหน้าจอ) */
+@media (max-width: 767px), (max-height: 600px) {
+  .map-corner > .map-info-toggle, .map-corner > .story-legend-toggle { width: 40px; height: 40px; min-height: 40px; justify-content: center; padding: 0; }
+  .map-corner .map-corner-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .map-corner > .map-info-toggle svg, .map-corner > .story-legend-toggle svg { width: 19px; height: 19px; }
+  .map-corner > .story-legend-toggle.is-open { background: var(--primary); color: var(--primary-foreground, #fff); }
+}
