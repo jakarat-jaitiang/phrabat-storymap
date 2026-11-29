@@ -1,5 +1,3 @@
-# สร้างเว็บจากโค้ด แล้วนำขึ้น GitHub Pages อัตโนมัติทุกครั้งที่อัปโหลด/แก้ไฟล์ในสาขา main
-# ตั้งค่าครั้งเดียว: Settings → Pages → Build and deployment → Source เลือก "GitHub Actions"
 name: Deploy to GitHub Pages
 
 on:
@@ -21,11 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
-      # --base ./ ให้ไฟล์ในเว็บอ้างอิงแบบสัมพัทธ์ ใช้ได้กับลิงก์ชื่อผู้ใช้.github.io/ชื่อโปรเจกต์/
       - run: npx vite build --config vite.config.local.ts --base ./
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -39,6 +38,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-      - uses: actions/checkout@v4
-      with:
-        lfs: true
+        uses: actions/deploy-pages@v4
