@@ -500,15 +500,40 @@ const thaRuea: L.LatLngTuple = [14.5611, 100.71864]
 const riverStart = sunthornPhuRiver[0]
 const riverEnd = sunthornPhuRiver[sunthornPhuRiver.length - 1]
 const mainRailwayEnd = mainRailway[mainRailway.length - 1]
+// รอบเกาะเมืองอยุธยา: แยกคลองตะเคียน (ใต้เกาะ) · ปลายคลองตะเคียน · ปากแม่น้ำป่าสัก (มุมตะวันออกเฉียงเหนือ)
+const ayutthayaSouthFork: L.LatLngTuple = [14.31985, 100.57143]
+const takhianEnd: L.LatLngTuple = [14.33948, 100.54855]
+const paSakMouth: L.LatLngTuple = [14.36465, 100.58053]
+// ทางน้ำฝั่งตะวันออกของเกาะ (เรื่องอื่นที่ไม่ใช่สุนทรภู่) ต่อปลายให้ชนเส้นของสุนทรภู่พอดี
+const ayutthayaEastSide: L.LatLngTuple[] = [
+  ayutthayaSouthFork,
+  ...sliceBetween(mouhotLines.get("มูโอต์, ผ่านอยุธยา"), ayutthayaSouthFork, paSakMouth).slice(1, -1),
+  paSakMouth,
+]
 const corridorPaths: Record<string, { kind: SummaryKind; path: L.LatLngTuple[] }> = {
   "bkk-khema": { kind: "river", path: sliceBetween(sunthornPhuRiver, riverStart, watKhema) },
   "khema-ayutthaya": {
     kind: "river",
-    path: sliceBetween(sunthornPhuRiver, watKhema, ayutthayaIsland),
+    path: sliceBetween(sunthornPhuRiver, watKhema, ayutthayaSouthFork),
   },
+  // สุนทรภู่: คลองตะเคียน แล้วอ้อมเกาะเมืองด้านตะวันตกและด้านเหนือ
+  "khlong-takhian": {
+    kind: "river",
+    path: sliceBetween(sunthornPhuRiver, ayutthayaSouthFork, takhianEnd),
+  },
+  "ayutthaya-west": {
+    kind: "river",
+    path: sliceBetween(sunthornPhuRiver, takhianEnd, ayutthayaIsland),
+  },
+  "ayutthaya-north": {
+    kind: "river",
+    path: sliceBetween(sunthornPhuRiver, ayutthayaIsland, paSakMouth),
+  },
+  // เรื่องอื่น: ขึ้นตามลำน้ำฝั่งตะวันออกของเกาะเมือง
+  "ayutthaya-east": { kind: "river", path: ayutthayaEastSide },
   "ayutthaya-aranyik": {
     kind: "river",
-    path: sliceBetween(sunthornPhuRiver, ayutthayaIsland, aranyik),
+    path: sliceBetween(sunthornPhuRiver, paSakMouth, aranyik),
   },
   "aranyik-tharuea": { kind: "river", path: sliceBetween(sunthornPhuRiver, aranyik, riverEnd) },
   "tharuea-saraburi": { kind: "river", path: rama5Saraburi },
@@ -529,49 +554,74 @@ const corridorPaths: Record<string, { kind: SummaryKind; path: L.LatLngTuple[] }
   phahonyothin: { kind: "road", path: phahonyothin },
 }
 // แถวใน edges.csv -> เส้นทางร่วมที่แถวนั้นผ่าน
-const riverBkkToTharuea = ["bkk-khema", "khema-ayutthaya", "ayutthaya-aranyik", "aranyik-tharuea"]
+// ทางน้ำกรุงเทพฯ - ท่าเรือ: ผ่านเกาะเมืองอยุธยาทางฝั่งตะวันออก (สุนทรภู่ใช้คลองตะเคียนแทน)
+const riverBkkToTharuea = [
+  "bkk-khema",
+  "khema-ayutthaya",
+  "ayutthaya-east",
+  "ayutthaya-aranyik",
+  "aranyik-tharuea",
+]
 const rowCorridors: Record<number, string[]> = {
   1: ["lopburi"],
   2: ["lopburi"],
-  3: ["ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
-  4: ["ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
-  5: ["ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
+  // สมัยอยุธยา: ออกจากเกาะเมืองทางด้านเหนือ
+  3: ["ayutthaya-north", "ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
+  4: ["ayutthaya-north", "ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
+  5: ["ayutthaya-north", "ayutthaya-aranyik", "aranyik-tharuea", "old-road"],
   6: ["old-road"],
   7: ["old-road"],
-  8: riverBkkToTharuea,
-  9: ["old-road"],
-  10: riverBkkToTharuea,
-  11: ["old-road"],
-  12: ["tharuea-saraburi"],
-  13: ["bkk-khema", "khema-ayutthaya", "ayutthaya-aranyik"],
-  14: [...riverBkkToTharuea, "tharuea-saraburi"],
-  15: ["aranyik-land", "old-road"],
-  16: ["aranyik-tharuea", "tharuea-saraburi"],
-  17: ["phrachai-walk"],
-  18: ["old-road"],
-  19: ["bkk-khema"],
-  20: ["bangkhen"],
-  21: ["khema-ayutthaya", "ayutthaya-aranyik", "aranyik-tharuea", "tharuea-saraburi"],
-  22: ["tharuea-saraburi"],
-  23: ["small-rail"],
-  24: ["ayutthaya-aranyik", "aranyik-tharuea"],
-  25: ["rail-bkk-ayutthaya"],
-  26: ["rail-bkk-ayutthaya", "rail-ayutthaya-tharuea", "small-rail"],
-  27: ["phahonyothin"],
+  // สุนทรภู่: คลองตะเคียน อ้อมเกาะเมืองด้านตะวันตกและเหนือ
+  8: [
+    "bkk-khema",
+    "khema-ayutthaya",
+    "khlong-takhian",
+    "ayutthaya-west",
+    "ayutthaya-north",
+    "ayutthaya-aranyik",
+    "aranyik-tharuea",
+  ],
+  // สุนทรภู่: ทางลัดคลองตะเคียน (ขาไป)
+  9: ["khlong-takhian"],
+  10: ["old-road"],
+  11: riverBkkToTharuea,
+  12: ["old-road"],
+  13: ["tharuea-saraburi"],
+  14: ["bkk-khema", "khema-ayutthaya", "ayutthaya-east", "ayutthaya-aranyik"],
+  15: [...riverBkkToTharuea, "tharuea-saraburi"],
+  16: ["aranyik-land", "old-road"],
+  17: ["aranyik-tharuea", "tharuea-saraburi"],
+  18: ["phrachai-walk"],
+  19: ["old-road"],
+  20: ["bkk-khema"],
+  21: ["bangkhen"],
+  22: [
+    "khema-ayutthaya",
+    "ayutthaya-east",
+    "ayutthaya-aranyik",
+    "aranyik-tharuea",
+    "tharuea-saraburi",
+  ],
+  23: ["tharuea-saraburi"],
+  24: ["small-rail"],
+  25: ["ayutthaya-aranyik", "aranyik-tharuea"],
+  26: ["rail-bkk-ayutthaya"],
+  27: ["rail-bkk-ayutthaya", "rail-ayutthaya-tharuea", "small-rail"],
+  28: ["phahonyothin"],
 }
 // แถวใน edges.csv -> เรื่อง (ใช้สีของเรื่องในรายละเอียด)
 export const summaryRowRoute = (row: number) =>
   row <= 7
     ? ayutthaya
-    : row <= 9
+    : row <= 10
       ? sunthornPhu
-      : row <= 12
+      : row <= 13
         ? naiChat
-        : row <= 17
+        : row <= 18
           ? mouhot
-          : row <= 18
+          : row <= 19
             ? watRuak
-            : row <= 25
+            : row <= 26
               ? rama5
               : sathirakoses
 export const summaryCorridors: SummaryCorridor[] = Object.entries(corridorPaths).map(
