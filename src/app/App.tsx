@@ -2239,6 +2239,9 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+              </div>
+              {/* เริ่มต้นใหม่ (ซ้าย) · ข้อมูลสถานที่ (ขวา) อยู่บรรทัดเดียวกัน */}
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <button
                   onClick={() => {
                     setPlaying(false)
@@ -2252,14 +2255,12 @@ export default function App() {
                 >
                   {sidebarText.restart}
                 </button>
-              </div>
-              <div className="mt-1 flex items-center justify-between gap-2">
                 <button
                   onClick={() => {
                     setPlaying(false)
                     if (selected !== null) setPopupIndex(selected)
                   }}
-                  className="min-h-9 shrink-0 fs-sm text-primary underline"
+                  className="ml-auto min-h-9 fs-sm text-primary underline"
                 >
                   {sidebarText.placeInfo}
                 </button>
@@ -2714,13 +2715,15 @@ export default function App() {
               type="button"
               className={infoOpen ? "map-info-toggle is-open" : "map-info-toggle"}
               aria-expanded={infoOpen}
+              aria-label={routeInfoText.button}
+              title={routeInfoText.button}
               onClick={() => {
                 setInfoOpen(!infoOpen)
                 setLegendOpen(false)
               }}
             >
               <mapIcons.routeInfo size={16} aria-hidden="true" />
-              {routeInfoText.button}
+              <span className="map-corner-label">{routeInfoText.button}</span>
             </button>
           )}
           <div
@@ -2842,13 +2845,17 @@ export default function App() {
             type="button"
             className={legendOpen ? "story-legend-toggle is-open" : "story-legend-toggle"}
             aria-expanded={legendOpen}
+            aria-label={mapText.legend.show}
+            title={legendOpen ? mapText.legend.hide : mapText.legend.show}
             onClick={() => {
               setLegendOpen(!legendOpen)
               setInfoOpen(false)
             }}
           >
             <mapIcons.legend size={16} aria-hidden="true" />
-            {legendOpen ? mapText.legend.hide : mapText.legend.show}
+            <span className="map-corner-label">
+              {legendOpen ? mapText.legend.hide : mapText.legend.show}
+            </span>
           </button>
           </div>
           )}
