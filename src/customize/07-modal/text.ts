@@ -13,7 +13,7 @@ export const modalText = {
   // แชร์การเดินทาง
   share: {
     title: "แชร์การเดินทาง",
-    text: "",
+    text: "มรรคาสายพระบาท: Paths to the Buddha Footprint",
     linkLabel: "ลิงก์สำหรับแชร์",
     copy: "คัดลอกลิงก์",
     copied: "คัดลอกลิงก์แล้ว",
