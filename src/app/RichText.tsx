@@ -26,7 +26,8 @@ function keepPhrases(text: string, keyPrefix: string): ReactNode[] {
 //   "การเดินทางไป**พระพุทธบาท**ในสมัยอยุธยา" → คำว่า พระพุทธบาท เป็นตัวหนา
 // ใช้ได้กับย่อหน้า/คำโปรย/คำอธิบายในไฟล์ src/customize/*/text.ts และข้อความ text ในข้อมูลสถานที่
 export function RichText({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+?\*\*)/g)
+  // ไม่ให้ "ๆ" ตกไปขึ้นบรรทัดใหม่แยกจากคำข้างหน้า
+  const parts = text.replace(/ ๆ/g, "\u00a0ๆ").split(/(\*\*[^*]+?\*\*)/g)
   return (
     <>
       {parts.map((part, index) =>
