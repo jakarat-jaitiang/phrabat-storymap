@@ -2,7 +2,7 @@
 export const headerText = {
   // ชื่อแท็บของเบราว์เซอร์
   pageTitle: "มรรคาสายพระบาท: Paths to the Buddha Footprint",
-  title: "มรรคาสายพระบาท: Paths to the Buddha Footprint",
+  title: "มรรคาสายพระบาท",
   subtitle:
     "พลวัตการรับรู้เชิงพื้นที่ในการเดินทางสู่พระพุทธบาท จังหวัดสระบุรี ผ่านวรรณกรรมและบันทึกการเดินทาง ช่วงพุทธศตวรรษที่ 23 ถึง 25",
   homeLabel: "กลับสู่หน้าหลัก",
